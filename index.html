@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字资产授权管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 数字资产授权管理系统</h1>
+            <p class="subtitle">简化版DRM - 安全管理您的数字资产</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="assets">资产管理</button>
+            <button class="tab-btn" data-tab="auth">授权管理</button>
+            <button class="tab-btn" data-tab="token">令牌管理</button>
+            <button class="tab-btn" data-tab="access">访问测试</button>
+            <button class="tab-btn" data-tab="logs">访问日志</button>
+        </div>
+
+        <div class="tab-content">
+            <div id="assets" class="tab-pane active">
+                <div class="card">
+                    <h2>📁 添加数字资产</h2>
+                    <form id="assetForm">
+                        <div class="form-group">
+                            <label>资产名称</label>
+                            <input type="text" id="assetName" required placeholder="例如：产品手册">
+                        </div>
+                        <div class="form-group">
+                            <label>资源URL</label>
+                            <input type="url" id="assetUrl" required placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>资产类型</label>
+                            <select id="assetType">
+                                <option value="document">文档</option>
+                                <option value="audio">音频</option>
+                                <option value="video">视频</option>
+                                <option value="image">图片</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>访问级别</label>
+                            <select id="accessLevel">
+                                <option value="public">公开</option>
+                                <option value="authorized">授权</option>
+                                <option value="paid">付费</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea id="assetDesc" rows="2" placeholder="可选描述..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">添加资产</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>📋 资产列表</h2>
+                    <div id="assetsList" class="data-list"></div>
+                </div>
+            </div>
+
+            <div id="auth" class="tab-pane">
+                <div class="card">
+                    <h2>🎫 颁发访问授权</h2>
+                    <form id="authForm">
+                        <div class="form-group">
+                            <label>用户ID</label>
+                            <input type="text" id="userId" required placeholder="user_001">
+                        </div>
+                        <div class="form-group">
+                            <label>选择资产</label>
+                            <select id="authAssetId" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>有效期（天，留空则永久）</label>
+                            <input type="number" id="validDays" min="1" placeholder="30">
+                        </div>
+                        <div class="form-group">
+                            <label>最大访问次数（留空则不限）</label>
+                            <input type="number" id="maxVisits" min="1" placeholder="10">
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label>
+                                <input type="checkbox" id="deviceBound">
+                                绑定设备（基于User-Agent和IP）
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">颁发授权</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>📜 授权列表</h2>
+                    <div id="authList" class="data-list"></div>
+                </div>
+            </div>
+
+            <div id="token" class="tab-pane">
+                <div class="card">
+                    <h2>🔑 生成访问令牌</h2>
+                    <form id="tokenForm">
+                        <div class="form-group">
+                            <label>选择授权</label>
+                            <select id="tokenAuthId" required></select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">生成JWT令牌</button>
+                    </form>
+                    <div id="tokenResult" class="token-result hidden"></div>
+                </div>
+
+                <div class="card">
+                    <h2>🚫 吊销令牌</h2>
+                    <form id="revokeForm">
+                        <div class="form-group">
+                            <label>输入令牌</label>
+                            <textarea id="revokeToken" rows="3" placeholder="粘贴JWT令牌..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger">吊销令牌</button>
+                    </form>
+                    <div id="revokeResult"></div>
+                </div>
+            </div>
+
+            <div id="access" class="tab-pane">
+                <div class="card">
+                    <h2>🔍 访问资产测试</h2>
+                    <form id="accessForm">
+                        <div class="form-group">
+                            <label>访问令牌（JWT）</label>
+                            <textarea id="accessToken" rows="3" placeholder="粘贴JWT令牌..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">验证并访问</button>
+                    </form>
+                    <div id="accessResult"></div>
+                </div>
+            </div>
+
+            <div id="logs" class="tab-pane">
+                <div class="card">
+                    <h2>📊 访问日志</h2>
+                    <button onclick="loadLogs()" class="btn btn-secondary" style="margin-bottom: 15px;">刷新日志</button>
+                    <div id="logsList" class="logs-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
